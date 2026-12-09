@@ -806,22 +806,60 @@
   }
 
   // ------------------------------------------------------------------------
-  // 8. Contact Us Page (Static Form)
+  // 8. Contact Us Page (WhatsApp Integration)
   // ------------------------------------------------------------------------
   function initContactPage() {
     const form = document.getElementById('contactForm');
     const feedback = document.getElementById('contactFeedback');
     if (!form || !feedback) return;
 
+    const nameInput = document.getElementById('contactName');
+    const emailInput = document.getElementById('contactEmail');
+    const messageInput = document.getElementById('contactMessage');
+
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const name = document.getElementById('contactName').value.trim();
-      if (!name) return;
+
+      const name = nameInput ? nameInput.value.trim() : '';
+      const email = emailInput ? emailInput.value.trim() : '';
+      const message = messageInput ? messageInput.value.trim() : '';
+
+      if (!name) {
+        if (nameInput) nameInput.focus();
+        return;
+      }
+      if (!email || (emailInput && !emailInput.checkValidity())) {
+        if (emailInput) {
+          emailInput.reportValidity();
+          emailInput.focus();
+        }
+        return;
+      }
+      if (!message) {
+        if (messageInput) messageInput.focus();
+        return;
+      }
+
+      const whatsappNumber = '919974712738';
+      const whatsappMessage =
+        'Hello Shree Umiya Namkeen!\n\n' +
+        'Name: ' + name + '\n' +
+        'Email: ' + email + '\n\n' +
+        'Message:\n' +
+        message + '\n\n' +
+        'I am contacting you through your website.';
+
+      const whatsappUrl =
+        'https://wa.me/' + whatsappNumber + '?text=' + encodeURIComponent(whatsappMessage);
+
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
 
       feedback.style.display = 'block';
-      feedback.innerHTML = `
-        <strong>Thank you, ${escapeHtml(name)}!</strong> Your message has been recorded in this static preview. For urgent inquiries, call us at +91 99747 12738.
-      `;
+      feedback.innerHTML =
+        '<strong>Opening WhatsApp for ' + escapeHtml(name) + '...</strong> ' +
+        'Please review and send your pre-filled message in WhatsApp. ' +
+        '<a href="' + escapeHtml(whatsappUrl) + '" target="_blank" rel="noopener noreferrer" style="color:#065f46;font-weight:600;text-decoration:underline;">Click here if WhatsApp did not open</a>.';
+
       form.reset();
     });
   }
